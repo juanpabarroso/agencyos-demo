@@ -1,6 +1,6 @@
 const root='https://agencyos-demo-fallback.vercel.app';
 const checks=[
- {path:'/',expected:['id="c01Workspace"','c01-view.js','Cartera de clientes'],forbidden:['>Vista previa C01']},
+ {path:'/',expected:['id="c01Workspace"','c01-view.js','Cartera de clientes','Cerramientos La Janda','PadelDNA','Daniuska Santos Nails'],forbidden:['>Vista previa C01','Aurora Studio Demo','NexoSport Demo','Cuota mensual (€)']},
  {path:'/c01-data.js',expected:['window.C01','C.metrics','C.issues']},
  {path:'/c01-view.js',expected:['Expediente comercial unificado','Centro de decisiones']},
  {path:'/c01-events.js',expected:['kind===\'obligation\'','C.makeTask']},
