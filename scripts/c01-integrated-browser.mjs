@@ -11,6 +11,7 @@ page.on('dialog',async dialog=>{if(dialog.type()==='confirm')await dialog.accept
 await page.goto('file://'+resolve('index.html'));
 console.log('C01 initial page opened');
 await page.locator('[data-view="clients"]').click();
+console.log('After clicking Clients',await page.evaluate(()=>({active:[...document.querySelectorAll('.view.active')].map(x=>x.id),c01:!!document.getElementById('c01Summary'),computed:getComputedStyle(document.getElementById('c01Summary')).display,closest:document.getElementById('c01Summary').closest('.view')?.id,nav:document.querySelector('[data-view="clients"]')?.className})),errors);
 await page.locator('#c01Summary .c01-metric').first().waitFor();
 console.log('C01 cockpit rendered');
 assert.equal(await page.locator('a[href="./cartera-c01.html"]').count(),0,'No orphan preview navigation');
