@@ -11,6 +11,7 @@ const form=(kind,body,label)=>'<form class="c01-form" data-c01-form="'+kind+'">'
 const svcName=(s)=>({managed:'Gestión de la agencia',hybrid:'Servicio híbrido',self_service:'Autoservicio IA',project:'Proyecto puntual',maintenance:'Mantenimiento'})[s.modality]||'Servicio';
 const periodic=s=>({monthly:'mensual',once:'pago único',annual:'anual'})[s.billing]||'sin facturación';
 const relationLabel=c=>({lead:'Futuro cliente',client:'Cliente comercial',pro_bono:'Proyecto entregado · sin cobro',internal:'Proyecto interno'})[c.relationshipType]||(C.active(c).length?'Cliente contratado':'En seguimiento');
+const safeWeb=value=>{try{const u=new URL(String(value));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
 function summary(){const m=C.metrics();const metrics=[['Clientes con acuerdo vigente',m.active,'No se cuentan propuestas'],['Cuota mensual contratada',euro(m.monthly),'Diferente del cobro'],['Cobros netos',euro(m.net),'Ajustados por devoluciones'],['Pendiente',euro(m.pending),'Solo obligaciones registradas'],['Vencido',euro(m.overdue),'Requiere seguimiento']];el('c01Summary').innerHTML=metrics.map(([a,b,c])=>'<div class="c01-metric"><small>'+a+'</small><strong>'+b+'</strong><em>'+c+'</em></div>').join('')}
 function clientList(){
  const q=(el('c01Filter')?.value||'').trim().toLowerCase();
@@ -24,7 +25,7 @@ function overview(c){
  box('Servicios y acuerdos','<div class="c01-value">'+act.length+' activos</div><p class="c01-muted">'+x.services.length+' servicios independientes · '+x.obligations.length+' obligaciones</p>'+btn('Gestionar contratos','tab','servicios'))+
  box('Situación económica','<div class="c01-value">'+euro(net)+'</div><p class="c01-muted">Neto cobrado · '+euro(due)+' pendiente de cobro</p>'+btn('Ver cobros','tab','cobros'))+
  box('Contribución mensual','<div class="c01-value">'+(margin?euro(margin.contribution):'Pendiente')+'</div><p class="c01-muted">'+(margin?(margin.ratio===null?'Ratio no aplicable':(margin.ratio*100).toFixed(1)+' % sobre cobros'):'Faltan costes y dedicación')+'</p>'+btn('Ver rentabilidad','tab','rentabilidad'))+'</div>'+
- (c.website?'<div class="c01-box" style="margin-top:13px"><h4>Proyecto digital</h4><p class="c01-muted">Sitio web del cliente, indicado en el expediente.</p><a class="c01-btn" href="'+esc(c.website)+'" target="_blank" rel="noopener noreferrer">Abrir sitio web</a></div>':'')+ '<div class="c01-box" style="margin-top:13px"><h4>Seguimiento personalizado</h4>'+ (C.issues().filter(a=>a.client.id===c.id).slice(0,3).map(issueCard).join('')||'<div class="c01-empty">Sin actuaciones pendientes</div>')+'</div>';
+ (safeWeb(c.website)?'<div class="c01-box" style="margin-top:13px"><h4>Proyecto digital</h4><p class="c01-muted">Sitio web del cliente, indicado en el expediente.</p><a class="c01-btn" href="'+esc(safeWeb(c.website))+'" target="_blank" rel="noopener noreferrer">Abrir sitio web</a></div>':'')+ '<div class="c01-box" style="margin-top:13px"><h4>Seguimiento personalizado</h4>'+ (C.issues().filter(a=>a.client.id===c.id).slice(0,3).map(issueCard).join('')||'<div class="c01-empty">Sin actuaciones pendientes</div>')+'</div>';
 }
 function relationship(c){
  const x=C.ensure(c);
