@@ -15,8 +15,12 @@ console.log('After clicking Clients',await page.evaluate(()=>({active:[...docume
 await page.locator('#c01Summary .c01-metric').first().waitFor();
 console.log('C01 cockpit rendered');
 assert.equal(await page.locator('a[href="./cartera-c01.html"]').count(),0,'No orphan preview navigation');
-assert.equal(await page.locator('#c01Clients .c01-client').count(),3,'Three synthetic portfolio accounts');
-assert.match(await page.locator('#c01Summary').innerText(),/175,00/);
+assert.equal(await page.locator('#c01Clients .c01-client').count(),3,'Three grounded client relationships');
+assert.match(await page.locator('#c01Summary').innerText(),/0,00/);
+assert.ok((await page.locator('#c01Clients').innerText()).includes('Cerramientos La Janda'));
+assert.ok((await page.locator('#c01Clients').innerText()).includes('PadelDNA'));
+assert.ok((await page.locator('#c01Clients').innerText()).includes('Daniuska Santos Nails'));
+assert.ok(!(await page.locator('#c01Clients').innerText()).includes('Taller Horizonte Demo'));
 assert.match(await page.locator('#c01Alerts').innerText(),/Centro de decisiones/);
 assert.ok(await page.locator('#c01Alerts .c01-rec').count()>0,'Priority recommendations require evidence');
 const tasksBefore=await page.evaluate(()=>data.tasks.length);
@@ -26,8 +30,15 @@ assert.equal(tasksAfter,tasksBefore+1,'Commercial recommendation converted into 
 assert.match(await page.locator('#c01Alerts').innerText(),/Tarea abierta/);
 
 await page.screenshot({path:'artifacts/c01-integrated-desktop.png',fullPage:true});
-await page.locator('#c01Workspace [data-c01-client]').filter({hasText:'Taller Horizonte Demo'}).click();
+await page.locator('#c01Workspace [data-c01-client]').filter({hasText:'Cerramientos La Janda'}).click();
+assert.match(await page.locator('#c01Detail').innerText(),/Proyecto entregado/);
+assert.match(await page.locator('#c01Detail').innerText(),/Abrir sitio web/);
+await page.locator('#c01Workspace [data-c01-client]').filter({hasText:'PadelDNA'}).click();
+assert.match(await page.locator('#c01Detail').innerText(),/Proyecto interno/);
+await page.locator('#c01Workspace [data-c01-client]').filter({hasText:'Daniuska Santos Nails'}).click();
+assert.match(await page.locator('#c01Detail').innerText(),/Futuro cliente/);
 await page.locator('[data-c01-tab="services"]').click();
+assert.match(await page.locator('#c01Detail').innerText(),/Propuesta/);
 await page.locator('#c01Detail summary').filter({hasText:'Confirmar acuerdo'}).click();
 const form=page.locator('form[data-c01-form="activate"]');
 await form.locator('[name="amount"]').fill('260');
