@@ -40,12 +40,48 @@ function serviceRow(s){
 function services(c){const x=C.ensure(c);return '<div class="c01-sectionheading"><h3>Servicios contratados y propuestos</h3>'+badge(x.services.length+' servicios')+'</div><p class="c01-muted">Cada servicio tiene su ciclo de vida, precio, acuerdo y pagos propios. Las propuestas no se contabilizan como ingresos.</p>'+(x.services.map(serviceRow).join('')||'<div class="c01-empty">No hay servicios registrados</div>')+serviceForm()}
 function receipts(c){
  const x=C.ensure(c);
- const rows=x.obligations.map(o=>'<div class="c01-box" style="margin:10px 0"><div class="c01-sectionheading"><h4>'+esc(o.reference)+'</h4>'+badge(C.pending(c,o)?'Pendiente':'Cobrado',C.pending(c,o)?'amber':'green')+'</div><p class="c01-muted">'+esc(x.services.find(s=>s.id===o.service)?.name||'Versión previa')+' · Vence '+esc(o.due)+'</p><div class="c01-line"><span>Obligación</span><strong>'+euro(o.amount)+'</strong></div><div class="c01-line"><span>Neto recibido</span><strong>'+euro(C.received(c,o))+'</strong></div><div class="c01-line"><span>Saldo pendiente</span><strong>'+euro(C.pending(c,o))+'</strong></div>'+
- x.receipts.filter(r=>r.obligation===o.id).map(r=>detail('Cobro '+euro(r.amount)+' · '+esc(r.reference)+' · neto '+euro(C.netReceipt(c,r)),x.adjustments.filter(a=>a.receipt===r.id).map(a=>'<p class="c01-muted">'+esc(a.kind)+' · '+euro(a.amount)+' · '+esc(a.reference)+'</p>').join('')+(C.netReceipt(c,r)?form('adjust','<input type="hidden" name="receipt" value="'+esc(r.id)+'"><label>Tipo<select name="kind"><option value="correction">Corrección</option><option value="refund">Devolución</option></select></label>'+input('Importe (€)','amount','','number','required min=".01" step=".01" max="'+(C.netReceipt(c,r)/100).toFixed(2)+'"')+input('Fecha','date',C.today(),'date','required')+input('Referencia','reference','','text','required maxlength="180"'),'Registrar ajuste'):'')).join('')+
- (C.pending(c,o)>0?form('payment','<input type="hidden" name="obligation" value="'+esc(o.id)+'">'+input('Importe cobrado (€)','amount','','number','required min=".01" step=".01" max="'+(C.pending(c,o)/100).toFixed(2)+'"')+input('Fecha','date',C.today(),'date','required')+input('Referencia de cobro','reference','','text','required maxlength="180"'),'Registrar cobro'):'')+'</div>').join('');
+ let rows='';
+ for(const o of x.obligations){
+  let paymentHistory='';
+  for(const receipt of x.receipts.filter(r=>r.obligation===o.id)){
+   const remaining=C.netReceipt(c,receipt);
+   const audit=x.adjustments.filter(a=>a.receipt===receipt.id).map(a=>'<p class="c01-muted">'+esc(a.kind)+' · '+euro(a.amount)+' · '+esc(a.reference)+'</p>').join('');
+   let adjustmentForm='';
+   if(remaining>0){
+    const fields='<input type="hidden" name="receipt" value="'+esc(receipt.id)+'"><label>Tipo<select name="kind"><option value="correction">Corrección</option><option value="refund">Devolución</option></select></label>'+
+      input('Importe (€)','amount','','number','required min=".01" step=".01" max="'+(remaining/100).toFixed(2)+'"')+
+      input('Fecha','date',C.today(),'date','required')+input('Referencia','reference','','text','required maxlength="180"');
+    adjustmentForm=form('adjust',fields,'Registrar ajuste');
+   }
+   paymentHistory+=detail('Cobro '+euro(receipt.amount)+' · '+esc(receipt.reference)+' · neto '+euro(remaining),audit+adjustmentForm);
+  }
+  let payForm='';
+  const pending=C.pending(c,o);
+  if(pending>0){
+   const fields='<input type="hidden" name="obligation" value="'+esc(o.id)+'">'+
+    input('Importe cobrado (€)','amount','','number','required min=".01" step=".01" max="'+(pending/100).toFixed(2)+'"')+
+    input('Fecha','date',C.today(),'date','required')+
+    input('Referencia de cobro','reference','','text','required maxlength="180"');
+   payForm=form('payment',fields,'Registrar cobro');
+  }
+  const lines='<div class="c01-line"><span>Obligación</span><strong>'+euro(o.amount)+'</strong></div>'+
+    '<div class="c01-line"><span>Neto recibido</span><strong>'+euro(C.received(c,o))+'</strong></div>'+
+    '<div class="c01-line"><span>Saldo pendiente</span><strong>'+euro(pending)+'</strong></div>';
+  rows+='<div class="c01-box" style="margin:10px 0"><div class="c01-sectionheading"><h4>'+esc(o.reference)+'</h4>'+badge(pending?'Pendiente':'Cobrado',pending?'amber':'green')+'</div>'+
+    '<p class="c01-muted">'+esc(x.services.find(s=>s.id===o.service)?.name||'Versión previa')+' · Vence '+esc(o.due)+'</p>'+lines+paymentHistory+payForm+'</div>';
+ }
  const active=C.active(c);
- return '<p class="c01-muted">Una obligación es un compromiso económico registrado, no una factura fiscal emitida. Cobros, rectificaciones y contratos mantienen trazabilidad independiente.</p>'+ (rows||'<div class="c01-empty">Sin obligaciones económicas</div>')+
- (active.length?box('Añadir obligación',form('obligation','<label>Contrato asociado<select name="service">'+active.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</select></label>'+input('Importe (€)','amount','','number','required min=".01" step=".01"')+input('Vencimiento','due','','date','required')+input('Referencia única','reference','','text','required maxlength="180"'),'Registrar obligación')):'<p class="c01-warning">Para añadir obligaciones es necesario un contrato activo.</p>');
+ let add='';
+ if(active.length){
+  const options=active.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
+  const fields='<label>Contrato asociado<select name="service">'+options+'</select></label>'+
+   input('Importe (€)','amount','','number','required min=".01" step=".01"')+
+   input('Vencimiento','due','','date','required')+
+   input('Referencia única','reference','','text','required maxlength="180"');
+  add=box('Añadir obligación',form('obligation',fields,'Registrar obligación'));
+ }else add='<p class="c01-warning">Para añadir obligaciones es necesario un contrato activo.</p>';
+ return '<p class="c01-muted">Una obligación es un compromiso económico registrado, no una factura fiscal emitida. Cobros, rectificaciones y contratos mantienen trazabilidad independiente.</p>'+
+ (rows||'<div class="c01-empty">Sin obligaciones económicas</div>')+add;
 }
 function profitability(c){
  const x=C.ensure(c),cost=x.costs[C.period],p=C.profit(c,C.period);
@@ -57,8 +93,14 @@ function intelligence(c){
  return '<div class="c01-grid">'+box('Acciones recomendadas','<p class="c01-muted">Prioridad basada en vencimientos, riesgo económico, seguimiento y oportunidades verificadas. No se contrata ningún servicio ni se envía un mensaje automáticamente.</p>'+(items.map(issueCard).join('')||'<div class="c01-empty">No hay actuaciones fundamentadas</div>'))+
  box('Evidencias y crecimiento','<p class="c01-muted">Solo mostramos oportunidades que tengan una fuente, estén aprobadas y no estén cubiertas por un servicio existente.</p>'+x.evidence.map(e=>'<div class="c01-line"><strong>'+esc(e.need)+'</strong>'+badge(e.approved?'Validada':'Pendiente',e.approved?'green':'amber')+'</div>').join('')+form('evidence','<label class="wide">Necesidad empresarial<textarea required maxlength="500" name="need"></textarea></label>'+input('Fuente verificable','source','','text','required maxlength="180"')+'<label>Servicio relacionado<select name="kind"><option value="video">Vídeo y publicidad</option><option value="managed">Gestión de redes</option><option value="project">Creación web</option><option value="self_service">Autoservicio IA</option><option value="maintenance">Mantenimiento</option></select></label><label class="wide"><input type="checkbox" name="approved"> Confirmo que la necesidad fue validada</label>','Registrar evidencia'))+'</div>';
 }
-function history(c){const x=C.ensure(c);return '<div class="c01-grid">'+box('Historial de acuerdos y actuaciones',x.events.map(e=>'<div class="c01-event"><div><b>'+esc(e.label)+'</b><br><small>'+esc(e.date)+'</small></div></div>').join('')||'<div class="c01-empty">Sin eventos</div>')+ '<p class="c01-muted">Los movimientos anteriores permanecen al modificar acuerdos.</p>')+
- box('Tareas derivadas del diagnóstico',data.tasks.filter(t=>t.clientId===c.id&&t.c01Action).map(t=>'<div class="c01-line"><strong>'+esc(t.title)+'</strong>'+badge(t.done?'Cerrada':'Pendiente',t.done?'green':'amber')+'</div>').join('')||'<div class="c01-empty">Sin tareas derivadas</div>')+'</div>'}
+function history(c){
+ const x=C.ensure(c);
+ const events=x.events.map(e=>'<div class="c01-event"><div><b>'+esc(e.label)+'</b><br><small>'+esc(e.date)+'</small></div></div>').join('');
+ const tasks=data.tasks.filter(t=>t.clientId===c.id&&t.c01Action).map(t=>'<div class="c01-line"><strong>'+esc(t.title)+'</strong>'+badge(t.done?'Cerrada':'Pendiente',t.done?'green':'amber')+'</div>').join('');
+ const left=box('Historial de acuerdos y actuaciones',(events||'<div class="c01-empty">Sin eventos</div>')+'<p class="c01-muted">Los movimientos anteriores permanecen al modificar acuerdos.</p>');
+ const right=box('Tareas derivadas del diagnóstico',tasks||'<div class="c01-empty">Sin tareas derivadas</div>');
+ return '<div class="c01-grid">'+left+right+'</div>';
+}
 function detailView(){
  const c=C.client();if(!c){el('c01Detail').innerHTML='<div class="c01-empty">Añade un cliente para comenzar</div>';return}
  const tabs=[['overview','Visión comercial'],['relationship','Relación y contactos'],['services','Servicios y contratos'],['receipts','Cobros'],['profitability','Rentabilidad'],['intelligence','Inteligencia'],['history','Historial']];
