@@ -63,7 +63,7 @@
 <button class="nav-btn" data-view="automation" data-ao-target="digital"><span class="sym">▣</span>Desarrollo digital y SEO</button>
 <button class="nav-btn" data-view="automation" data-ao-target="analitica"><span class="sym">▥</span>Analítica e informes</button>
 <button class="nav-btn" data-view="automation" data-ao-target="queue"><span class="sym">☷</span>Tareas y aprobaciones <span id="aoSideCount" class="ao-sidecount">0</span></button></div></details><details class="nav-group" data-group="analysis" open><summary><span>Negocio</span><span class="chevron">⌄</span></summary><div class="nav-group-body"><button class="nav-btn" data-view="reports"><span class="sym">▥</span>Informes y rentabilidad</button><button class="nav-btn" data-view="business"><span class="sym">◇</span>Servicios y costes</button></div></details><details class="nav-group" data-group="knowledge" open><summary><span>Conocimiento</span><span class="chevron">⌄</span></summary><div class="nav-group-body"><button class="nav-btn" data-view="knowledge"><span class="sym">◇</span>Metodologías y recursos</button></div></details><details class="nav-group" data-group="system" open><summary><span>Sistema</span><span class="chevron">⌄</span></summary><div class="nav-group-body"><button class="nav-btn" data-view="settings"><span class="sym">⚙</span>Configuración</button></div></details></nav>
-<div class="sidebar-foot">● Demostración interactiva<br>Datos locales · Sin conexión al servidor<br>No introducir información confidencial<br><br>AgencyOS IA · Concepto de agencia digital</div></aside>
+<div class="sidebar-foot">● Demostración interactiva<br>Solo ejemplos ficticios · Sin conexión al servidor<br>No introducir información confidencial<br><br><button type="button" id="clearLegacyDemo" style="background:transparent;color:#d9e7f2;border:1px solid #6d8496;border-radius:7px;padding:8px;font-size:11px;text-align:left">Borrar datos locales de versiones anteriores</button><br><br>AgencyOS IA · Concepto de agencia digital</div></aside>
 <div class="workspace"><header class="topbar"><div class="actions" style="align-items:center"><button class="btn mobilebar" id="menu">☰</button><div class="crumb">Workspace <span style="color:#bac5cd">/</span> <strong id="breadcrumb">Visión general</strong></div></div><div class="top-actions"><input id="globalSearch" class="search" placeholder="Buscar cliente, tarea, contenido…"><span class="badge gray" style="white-space:nowrap">Modo demo</span><span class="avatar">AO</span></div></header>
 <main class="main">
 <section class="view active" id="dashboard">
@@ -534,6 +534,18 @@ root.addEventListener('click',e=>{const q=e.target.closest('[data-show-queue]');
 $('aoExport').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({schema:'agencyos.ops.tasks',version:1,exported_at:new Date().toISOString(),tasks},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='agencyos-tareas-agentes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 // La navegación original puede marcar el primer botón 'automation'; corregimos el estado visible al elegir cada subapartado.
 select('overview');
+})();
+</script>
+<script>
+(function(){
+const button=document.getElementById('clearLegacyDemo');
+if(!button)return;
+button.addEventListener('click',()=>{
+ if(!window.confirm('Se borrarán únicamente los datos guardados en este navegador por versiones antiguas de AgencyOS. Esta acción no se puede deshacer. ¿Continuar?'))return;
+ const keys=[['agencyos','studio','v4'].join('-'),['agencyos','beauty','brief','v3'].join('-')];
+ try{keys.forEach(k=>localStorage.removeItem(k));window.alert('Datos locales antiguos borrados. La demostración actual permanece intacta.')}
+ catch{window.alert('No se pudieron borrar todos los datos del navegador. Revisa los permisos de almacenamiento.')}
+});
 })();
 </script>
 </body></html>
