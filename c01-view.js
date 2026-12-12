@@ -37,7 +37,9 @@ function relationship(c){
   return '<div class="c01-line"><div><strong>'+esc(z.name)+'</strong><small>'+esc(z.role||'Sin cargo')+' · '+esc(z.email||'Correo pendiente')+' · '+esc(z.phone||'Teléfono pendiente')+'</small>'+
    detail('Editar contacto',form('contactEdit',fields,'Guardar contacto'))+'</div></div>';
  }).join('');
- const relationFields=input('Responsable interno','owner',x.owner,'text','maxlength="120"')+
+ const relationFields='<label>Tipo de relación<select name="relationshipType">'+[['lead','Futuro cliente'],['client','Cliente comercial'],['pro_bono','Colaboración / sin contraprestación'],['internal','Proyecto interno']].map(([key,title])=>'<option value="'+key+'" '+(c.relationshipType===key?'selected':'')+'>'+title+'</option>').join('')+'</select></label>'+
+  input('Web del proyecto','website',c.website||'','url','maxlength="255" placeholder="https://..."')+
+  input('Responsable interno','owner',x.owner,'text','maxlength="120"')+
   input('Fecha de incorporación','joined',x.joined,'date')+
   input('Próxima revisión','review',x.review,'date')+
   input('Forma de pago acordada','paymentMethod',x.paymentMethod,'text','maxlength="120"')+
