@@ -8,9 +8,9 @@ C.eur=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format
 C.parse=s=>{const x=String(s).trim();if(!/^\d{1,8}(\.\d{1,2})?$/.test(x))throw Error('Importe inválido (máximo dos decimales)');const [a,b='']=x.split('.');const n=Number(a)*100+Number(b.padEnd(2,'0'));if(n>1000000000)throw Error('Importe excesivo');return n};
 C.esc=s=>escapeHTML(String(s??''));
 C.ensure=c=>{
- if(c.c01&&Array.isArray(c.c01.services))return c.c01;
+ if(c.c01&&Array.isArray(c.c01.services)){c.c01.joined??=c.crm?.joined||'';c.c01.paymentMethod??=c.crm?.paymentMethod||'';c.c01.notes??=c.crm?.notes||'';return c.c01;}
  const old=c.crm||{},real=false,aurora=c.name==='Aurora Studio Demo',internal=old.kind==='internal';
- c.c01={owner:old.owner||'',review:old.nextReview||'',contacts:[],services:[],obligations:[],receipts:[],adjustments:[],costs:{},evidence:[],events:[]};
+ c.c01={owner:old.owner||'',review:old.nextReview||'',joined:old.joined||'',paymentMethod:old.paymentMethod||'',notes:old.notes||'',contacts:[],services:[],obligations:[],receipts:[],adjustments:[],costs:{},evidence:[],events:[]};
  if(aurora){
   c.c01.owner='Responsable ficticio';c.c01.review='2026-12-20';
   c.c01.contacts.push({id:C.id(),name:'Contacto de ejemplo',role:'Coordinación',email:'',phone:''});
