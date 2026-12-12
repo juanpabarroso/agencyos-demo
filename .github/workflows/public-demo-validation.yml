@@ -18,6 +18,7 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/portfolio-browser.mjs
+      - run: node scripts/c01-integrated-browser.mjs
       - name: Confirm Cloudflare preview is reachable
         continue-on-error: true
         run: node scripts/probe-cloudflare.mjs
