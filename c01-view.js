@@ -26,9 +26,28 @@ function overview(c){
  '<div class="c01-box" style="margin-top:13px"><h4>Seguimiento personalizado</h4>'+ (C.issues().filter(a=>a.client.id===c.id).slice(0,3).map(issueCard).join('')||'<div class="c01-empty">Sin actuaciones pendientes</div>')+'</div>';
 }
 function relationship(c){
- const x=C.ensure(c),contacts=x.contacts.map(z=>'<div class="c01-line"><div><strong>'+esc(z.name)+'</strong><small>'+esc(z.role||'Sin cargo')+' · '+esc(z.email||'Correo pendiente')+' · '+esc(z.phone||'Teléfono pendiente')+'</small></div></div>').join('');
- return '<div class="c01-grid">'+box('Gestión de la relación',form('relation',input('Responsable interno','owner',x.owner,'text','maxlength="120"')+input('Próxima revisión','review',x.review,'date')+'<label class="wide">Objetivo resumido<textarea name="goal" maxlength="700">'+esc(c.goal||'')+'</textarea></label>','Guardar seguimiento'))+
- box('Contactos del cliente',contacts+'<h4>Añadir contacto</h4>'+form('contact',input('Nombre','name','','text','required maxlength="120"')+input('Cargo','role','','text','maxlength="100"')+input('Correo','email','','email','maxlength="254"')+input('Teléfono','phone','','tel','maxlength="40"'),'Añadir contacto'))+'</div>';
+ const x=C.ensure(c);
+ const contacts=x.contacts.map(z=>{
+  const fields='<input type="hidden" name="contactId" value="'+esc(z.id)+'">'+
+   input('Nombre','name',z.name,'text','required maxlength="120"')+
+   input('Cargo','role',z.role,'text','maxlength="100"')+
+   input('Correo','email',z.email,'email','maxlength="254"')+
+   input('Teléfono','phone',z.phone,'tel','maxlength="40"');
+  return '<div class="c01-line"><div><strong>'+esc(z.name)+'</strong><small>'+esc(z.role||'Sin cargo')+' · '+esc(z.email||'Correo pendiente')+' · '+esc(z.phone||'Teléfono pendiente')+'</small>'+
+   detail('Editar contacto',form('contactEdit',fields,'Guardar contacto'))+'</div></div>';
+ }).join('');
+ const relationFields=input('Responsable interno','owner',x.owner,'text','maxlength="120"')+
+  input('Fecha de incorporación','joined',x.joined,'date')+
+  input('Próxima revisión','review',x.review,'date')+
+  input('Forma de pago acordada','paymentMethod',x.paymentMethod,'text','maxlength="120"')+
+  '<label class="wide">Objetivo resumido<textarea name="goal" maxlength="700">'+esc(c.goal||'')+'</textarea></label>'+
+  '<label class="wide">Notas comerciales<textarea name="notes" maxlength="1500">'+esc(x.notes||'')+'</textarea></label>';
+ const contactFields=input('Nombre','name','','text','required maxlength="120"')+
+  input('Cargo','role','','text','maxlength="100"')+
+  input('Correo','email','','email','maxlength="254"')+
+  input('Teléfono','phone','','tel','maxlength="40"');
+ return '<div class="c01-grid">'+box('Gestión comercial y documentación',form('relation',relationFields,'Guardar seguimiento'))+
+  box('Contactos del cliente',contacts+'<h4>Añadir contacto</h4>'+form('contact',contactFields,'Añadir contacto'))+'</div>';
 }
 function serviceForm(){return '<div class="c01-box" style="margin-top:15px"><h4>Registrar propuesta de nuevo servicio</h4>'+form('service',input('Nombre del servicio','name','','text','required maxlength="120"')+'<label>Modalidad<select name="modality"><option value="managed">Gestión de la agencia</option><option value="hybrid">Híbrido</option><option value="self_service">Autoservicio IA</option><option value="project">Proyecto web</option><option value="maintenance">Mantenimiento</option></select></label><label>Periodicidad<select name="billing"><option value="monthly">Mensual</option><option value="annual">Anual</option><option value="once">Pago único</option></select></label>','Crear propuesta')+'</div>'}
 function serviceRow(s){
