@@ -5,7 +5,7 @@ const checks=[
  {path:'/c01-view.js',expected:['Expediente comercial unificado','Centro de decisiones']},
  {path:'/c01-events.js',expected:['kind===\'obligation\'','C.makeTask']},
  {path:'/c01-integrado.css',expected:['.c01-operational','.c01-summary']},
- {path:'/cartera-c01.html',expected:['Cartera de clientes']}
+ {path:'/cartera-c01.html',expected:['vista previa anterior se ha retirado']}
 ];
 let failed=false;
 for(const item of checks){
