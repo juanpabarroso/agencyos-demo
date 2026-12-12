@@ -1,2 +1,20 @@
-const urls=['https://agencyos-demo-fallback.vercel.app/','https://agencyos-demo-fallback.vercel.app/cartera-c01.html','https://agencyos-demo-fallback-qn5jryxxdx-9206.vercel.app/','https://agencyos-demo-fallback-qn5jryxxdx-9206.vercel.app/cartera-c01.html'];
-for(const u of urls){try{const r=await fetch(u,{redirect:'follow',signal:AbortSignal.timeout(12000)});const t=await r.text();console.log(JSON.stringify({url:u,status:r.status,finalUrl:r.url,bytes:t.length,validHTML:t.includes('Cartera de clientes')||t.includes('AgencyOS'),title:t.match(/<title>(.*?)<\/title>/)?.[1]??null,head:t.slice(0,200)}))}catch(e){console.log(JSON.stringify({url:u,error:String(e).slice(0,250)}))}}
+const root='https://agencyos-demo-fallback.vercel.app';
+const checks=[
+ {path:'/',expected:['id="c01Workspace"','c01-view.js','Cartera de clientes'],forbidden:['>Vista previa C01']},
+ {path:'/c01-data.js',expected:['window.C01','C.metrics','C.issues']},
+ {path:'/c01-view.js',expected:['Expediente comercial unificado','Centro de decisiones']},
+ {path:'/c01-events.js',expected:['kind===\'obligation\'','C.makeTask']},
+ {path:'/c01-integrado.css',expected:['.c01-operational','.c01-summary']},
+ {path:'/cartera-c01.html',expected:['Cartera de clientes']}
+];
+let failed=false;
+for(const item of checks){
+ const url=root+item.path;
+ try{
+  const res=await fetch(url,{signal:AbortSignal.timeout(12000)}),body=await res.text();
+  const missing=item.expected.filter(x=>!body.includes(x)),forbidden=(item.forbidden||[]).filter(x=>body.includes(x));
+  console.log(JSON.stringify({url,status:res.status,bytes:body.length,missing,forbidden}));
+  if(res.status!==200||missing.length||forbidden.length)failed=true;
+ }catch(error){failed=true;console.error(url+' '+error.message)}
+}
+if(failed)process.exitCode=1;
