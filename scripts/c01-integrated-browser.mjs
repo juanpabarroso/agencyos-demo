@@ -18,6 +18,13 @@ assert.equal(await page.locator('a[href="./cartera-c01.html"]').count(),0,'No or
 assert.equal(await page.locator('#c01Clients .c01-client').count(),3,'Three synthetic portfolio accounts');
 assert.match(await page.locator('#c01Summary').innerText(),/175,00/);
 assert.match(await page.locator('#c01Alerts').innerText(),/Centro de decisiones/);
+assert.ok(await page.locator('#c01Alerts .c01-rec').count()>0,'Priority recommendations require evidence');
+const tasksBefore=await page.evaluate(()=>data.tasks.length);
+await page.locator('#c01Alerts [data-c01-action="task"]').first().click();
+const tasksAfter=await page.evaluate(()=>data.tasks.length);
+assert.equal(tasksAfter,tasksBefore+1,'Commercial recommendation converted into an actual task');
+assert.match(await page.locator('#c01Alerts').innerText(),/Tarea abierta/);
+
 await page.screenshot({path:'artifacts/c01-integrated-desktop.png',fullPage:true});
 await page.locator('#c01Workspace [data-c01-client]').filter({hasText:'Taller Horizonte Demo'}).click();
 await page.locator('[data-c01-tab="services"]').click();
