@@ -133,7 +133,7 @@ let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaults();if(!Array.is
  if(changed)try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
 })();
 
-// C01: El entorno público usa únicamente datos sintéticos. No incorporar respuestas de clientes reales.\nconst NexoSport Demo_BRIEF={"schema":"agencyos.client-intake","version":1,"sector":"tecnologia","created_at":"2026-12-12T00:00:00Z","questions":[{"id":"identidad","question":"¿Cómo se llama el negocio?","answer":"NexoSport Demo, una plataforma ficticia de entrenamiento recreativo."},{"id":"servicios","question":"¿Qué ofrece?","answer":"Perfil deportivo y biblioteca de ejercicios ficticios."},{"id":"diferencia","question":"¿Cuál es su diferenciación?","answer":"Experiencias sencillas y personalizadas."},{"id":"publico","question":"¿Quiénes son sus clientes?","answer":"Personas interesadas en actividad física."},{"id":"objetivo","question":"¿Qué busca lograr?","answer":"Validar una demostración de producto."},{"id":"situacion","question":"¿En qué fase se encuentra?","answer":"Prototipo ilustrativo sin usuarios reales."},{"id":"estilo","question":"¿Qué estilo de marca quiere?","answer":"Tecnológico y cercano."},{"id":"contacto","question":"¿Qué canales utilizará?","answer":"Una web de demostración y redes simuladas."}]};
+// C01: El entorno público usa únicamente datos sintéticos. No incorporar respuestas de clientes reales.\nconst NEXOSPORT_DEMO_BRIEF={"schema":"agencyos.client-intake","version":1,"sector":"tecnologia","created_at":"2026-12-12T00:00:00Z","questions":[{"id":"identidad","question":"¿Cómo se llama el negocio?","answer":"NexoSport Demo, una plataforma ficticia de entrenamiento recreativo."},{"id":"servicios","question":"¿Qué ofrece?","answer":"Perfil deportivo y biblioteca de ejercicios ficticios."},{"id":"diferencia","question":"¿Cuál es su diferenciación?","answer":"Experiencias sencillas y personalizadas."},{"id":"publico","question":"¿Quiénes son sus clientes?","answer":"Personas interesadas en actividad física."},{"id":"objetivo","question":"¿Qué busca lograr?","answer":"Validar una demostración de producto."},{"id":"situacion","question":"¿En qué fase se encuentra?","answer":"Prototipo ilustrativo sin usuarios reales."},{"id":"estilo","question":"¿Qué estilo de marca quiere?","answer":"Tecnológico y cercano."},{"id":"contacto","question":"¿Qué canales utilizará?","answer":"Una web de demostración y redes simuladas."}]};
 // v14: registro comercial separado de la ficha creativa. Migración aditiva, nunca borra cobros previos.
 (function upgradeCommercialCRM(){
  const dan=data.clients.find(c=>/aurora/i.test(c.name));
@@ -146,9 +146,9 @@ let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaults();if(!Array.is
  if(pd){
   if(!pd.crm)pd.crm={kind:'internal',joined:'',services:['Proyecto propio / validación'],billing:'none',amount:0,paymentMethod:'',contractStatus:'Proyecto interno',payments:[],history:[],websiteFee:0,websiteFeePaid:null,websiteFeeStatus:'No aplica',contact:'',nextReview:'',owner:'',notes:'Proyecto interno de la agencia, no facturación ni cliente externo con contrato.'};
   if(!pd.intake?.answers || !Object.keys(pd.intake.answers).length){
-   pd.intake={answers:Object.fromEntries(NexoSport Demo_BRIEF.questions.map(q=>[q.id,q.answer])),source:'JSON proporcionado por responsable de NexoSport Demo (31/10/2026)',reviewed:false};
+   pd.intake={answers:Object.fromEntries(NEXOSPORT_DEMO_BRIEF.questions.map(q=>[q.id,q.answer])),source:'JSON proporcionado por responsable de NexoSport Demo (31/10/2026)',reviewed:false};
    pd.answers=pd.answers||{};
-   for(const [k,v] of NexoSport Demo_BRIEF.questions.map(q=>[q.id,q.answer]))if(!pd.answers[k])pd.answers[k]=v;
+   for(const [k,v] of NEXOSPORT_DEMO_BRIEF.questions.map(q=>[q.id,q.answer]))if(!pd.answers[k])pd.answers[k]=v;
   }
  }
  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
@@ -407,7 +407,7 @@ window.addEventListener('message',event=>{if(event.source!==intakeFrame.contentW
 $('loadPadelBrief').onclick=()=>{
  const c=data.clients.find(c=>c.name.toLowerCase().includes('nexosport demo'));
  if(c){$('intakeTarget').value=String(c.id);}
- previewIntake(NexoSport Demo_BRIEF);
+ previewIntake(NEXOSPORT_DEMO_BRIEF);
  toast('Ficha de NexoSport Demo lista para revisar');
 };
 
