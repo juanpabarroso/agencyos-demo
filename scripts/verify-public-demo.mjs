@@ -10,7 +10,7 @@ for(const [i,source] of scripts.entries())new vm.Script(source,{filename:'index-
 for(const [i,source] of [...preview.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).entries())new vm.Script(source,{filename:'portfolio-preview-'+i+'.js'});
 assert.ok(main.includes('agencyos-c01-real-business-preview-v2'));
 assert.ok(['Cerramientos La Janda','PadelDNA','Daniuska Santos Nails'].every(x=>main.includes(x)));
-assert.ok(preview.includes('Estudio Aurora')&&preview.includes('ficticios'));
+assert.ok(preview.includes('vista previa anterior se ha retirado'));
 for(const [file,source] of [['index.html',main],['cartera-c01.html',preview]]){
  for(const phrase of ['pdf facilitado por cliente','ficha original de','agencyos-studio-v4']){
   assert.ok(!source.toLowerCase().includes(phrase),file+' includes legacy private fixture marker');
