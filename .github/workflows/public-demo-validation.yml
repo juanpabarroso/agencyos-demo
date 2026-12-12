@@ -8,10 +8,22 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node scripts/verify-public-demo.mjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/portfolio-browser.mjs
+      - name: Confirm Cloudflare preview is reachable
+        continue-on-error: true
+        run: node scripts/probe-cloudflare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c01-visual-validation
+          path: artifacts/*.png
+          retention-days: 7
