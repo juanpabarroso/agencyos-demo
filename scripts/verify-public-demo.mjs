@@ -17,3 +17,8 @@ for(const [file,source] of [['index.html',main],['cartera-c01.html',preview]]){
  }
 }
 console.log('Public demo scripts and synthetic fixtures OK');
+
+for(const filename of ['c01-data.js','c01-view.js','c01-events.js'])new vm.Script(read(filename),{filename});
+assert.ok(main.includes('id="c01Workspace"'));
+assert.ok(!main.includes('>Vista previa C01'));
+console.log('Integrated C01 scripts and native navigation OK');
