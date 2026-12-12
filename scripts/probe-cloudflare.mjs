@@ -1,6 +1,6 @@
 const checks=[
  {url:'https://agencyos-demo.pages.dev/',required:['Aurora Studio Demo','NexoSport Demo','cartera-c01.html'],forbidden:['DANIUSKA_BRIEF','agencyos-studio-v4','Daniuska Santos Nails','PadelDNA']},
- {url:'https://agencyos-demo.pages.dev/cartera-c01.html',required:['Cartera de clientes','data-revise','restartDemo'],forbidden:['DANIUSKA_BRIEF','agencyos-studio-v4']}
+ {url:'https://agencyos-demo.pages.dev/cartera-c01.html',required:['vista previa anterior se ha retirado'],forbidden:['DANIUSKA_BRIEF','agencyos-studio-v4']}
 ];
 let failed=false;
 for(const c of checks){
