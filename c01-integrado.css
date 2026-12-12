@@ -70,3 +70,7 @@
 @media(max-width:1200px){#clients .c01-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:920px){#clients .c01-operational{grid-template-columns:1fr}#clients .c01-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#clients .c01-summary,#clients .c01-grid,#clients .c01-form{grid-template-columns:1fr}#clients .c01-metric strong{font-size:21px}#clients .c01-paper{padding:15px}#clients .c01-hero{display:block}#clients .c01-controls{justify-content:flex-start;margin-top:9px}}
+
+#clients .c01-archive .crm-detail-actions{display:none!important}
+#clients .c01-archive .crm-card>summary{cursor:pointer}
+#clients .c01-card-note{background:#eff5f8;border-radius:8px;padding:12px;color:#4b6a7c;font-size:11px;line-height:1.55}
